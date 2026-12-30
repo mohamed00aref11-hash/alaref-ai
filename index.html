@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090014">
+<title>العارف AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#08000f;color:white;
+ font-family:Tahoma,Arial,sans-serif;
+}
+.app{
+ min-height:100vh;max-width:600px;margin:auto;
+ padding:18px 15px;
+ background:radial-gradient(ellipse at center,#260044 0%,#10001d 48%,#050009 100%);
+ border:2px solid #9d00ff;
+ box-shadow:inset 0 0 30px #a000ff;
+}
+header{text-align:center;position:relative;padding:25px 0}
+.gear{position:absolute;left:10px;top:15px;font-size:30px;color:#dc71ff}
+.crown{font-size:55px;color:#ffb7ed}
+h1{
+ font-size:clamp(38px,10vw,58px);
+ margin:5px;color:#fff;
+ text-shadow:0 0 12px #c000ff,0 0 35px #a000ff;
+}
+.subtitle{font-size:19px;color:#e8a8ff}
+.status{
+ display:inline-block;margin:20px;
+ padding:12px 28px;border:2px solid #d000ff;
+ border-radius:35px;color:#fff;
+ box-shadow:0 0 18px #ae00ff;
+}
+.layout{display:grid;grid-template-columns:105px 1fr;gap:12px}
+nav{display:flex;flex-direction:column;gap:10px}
+nav button{
+ background:#150023;color:white;border:1px solid #a000ff;
+ border-radius:20px;padding:14px 5px;
+ font-size:14px;box-shadow:0 0 10px #7400b8;
+}
+nav button span{display:block;font-size:25px;margin-bottom:7px}
+.content{min-width:0}
+.welcome{
+ border:2px solid #bd00ff;border-radius:30px;
+ padding:20px 15px;margin-top:30px;
+ box-shadow:0 0 20px #9400ff;
+ font-size:19px;line-height:2;
+}
+.mic-area{text-align:center;margin-top:38px}
+.mic{
+ width:170px;height:170px;border-radius:50%;
+ border:5px double #d000ff;
+ background:radial-gradient(#41006b,#10001c);
+ color:white;font-size:65px;
+ box-shadow:0 0 20px #bd00ff, inset 0 0 25px #a000ff;
+}
+.mic.listening{background:#65004c;animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 45px #ff00dd}}
+.talk{color:#e7a1ff;font-size:20px;line-height:2}
+.chat{
+ display:none;margin-top:20px;max-height:250px;
+ overflow:auto;text-align:right;
+}
+.msg{padding:12px;margin:9px 0;border-radius:15px;background:#26003d;line-height:1.8}
+.msg.user{background:#4c0870}
+form{display:flex;gap:7px;margin-top:15px}
+input{
+ flex:1;min-width:0;padding:13px;
+ border:1px solid #b900ff;border-radius:15px;
+ background:#160023;color:white;font-size:15px;
+}
+.send{background:#8500c9;color:white;border:0;border-radius:14px;padding:10px}
+.bottom{
+ display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:30px
+}
+.tile{
+ border:1px solid #ad00ff;border-radius:22px;
+ padding:17px 8px;text-align:center;
+ box-shadow:0 0 12px #7900b9;
+ line-height:1.8;
+}
+button{cursor:pointer;font-family:inherit}
+@media(max-width:360px){
+ .layout{grid-template-columns:78px 1fr}
+ nav button{font-size:12px;padding:10px 2px}
+ .welcome{font-size:15px}
+ .mic{width:135px;height:135px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+ <div class="gear">⚙</div>
+ <div class="crown">♛</div>
+ <h1>العارف AI</h1>
+ <div class="subtitle">مساعدك الذكي الشخصي</div>
+ <div class="status">✓ مساعدك الذكي</div>
+</header>
+
+<div class="layout">
+<nav>
+ <button onclick="home()"><span>⌂</span>الرئيسية</button>
+ <button onclick="showChat()"><span>☏</span>المحادثات</button>
+ <button onclick="favorite()"><span>★</span>المفضلة</button>
+ <button onclick="quick()"><span>ϟ</span>الأوامر السريعة</button>
+ <button onclick="settings()"><span>☷</span>الإعدادات</button>
+</nav>
+
+<section class="content">
+ <div class="welcome" id="welcome">
+  ❤️ مرحباً بك يا مودي
+  <br>أنا العارف AI
+  <br>كيف يمكنني مساعدتك اليوم؟
+ </div>
+
+ <div class="mic-area">
+  <button class="mic" id="mic" onclick="voice()">🎙</button>
+  <div class="talk" id="talk">
+   اضغط للتحدث معي
+   <br>أو قل: يا العارف
+  </div>
+ </div>
+
+ <div class="chat" id="chat"></div>
+
+ <form onsubmit="send(event)">
+  <input id="question" placeholder="اكتب سؤالك هنا..." />
+  <button class="send">إرسال</button>
+ </form>
+</section>
+</div>
+
+<div class="bottom">
+ <div class="tile">🧠<br>ذكاء اصطناعي<br>مساعد شخصي</div>
+ <div class="tile">🔒<br>خصوصيتك<br>مهمتنا</div>
+</div>
+
+</div>
+
+<script>
+const chat=document.getElementById('chat');
+const question=document.getElementById('question');
+
+function reply(q){
+ const user=document.createElement('div');
+ user.className='msg user';
+ user.textContent=q;
+ chat.appendChild(user);
+
+ const answer=document.createElement('div');
+ answer.className='msg';
+ answer.textContent='أهلاً بك يا مودي ❤️ وصلني سؤالك. هذه نسخة تجريبية من واجهة العارف، وسنربط محرك الذكاء الاصطناعي الحقيقي في المرحلة التالية.';
+ chat.appendChild(answer);
+ chat.style.display='block';
+ chat.scrollTop=chat.scrollHeight;
+}
+
+function send(e){
+ e.preventDefault();
+ if(question.value.trim()){
+ reply(question.value.trim());
+ question.value='';
+ }
+}
+
+function voice(){
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Speech){
+ alert('المتصفح لا يدعم التعرف على الصوت.');
+ return;
+ }
+ const rec=new Speech();
+ rec.lang='ar-EG';
+ rec.onstart=()=>{
+ document.getElementById('mic').classList.add('listening');
+ document.getElementById('talk').textContent='أنا أسمعك الآن...';
+ };
+ rec.onresult=e=>{
+ question.value=e.results[0][0].transcript;
+ };
+ rec.onend=()=>{
+ document.getElementById('mic').classList.remove('listening');
+ document.getElementById('talk').textContent='اضغط للتحدث معي';
+ };
+ rec.start();
+}
+
+function home(){
+ document.getElementById('welcome').style.display='block';
+ chat.style.display='none';
+}
+function showChat(){
+ document.getElementById('welcome').style.display='none';
+ chat.style.display='block';
+}
+function favorite(){
+ alert('سنضيف نظام المفضلة في المرحلة القادمة ⭐');
+}
+function quick(){
+ question.value='ساعدني في تنظيم يومي';
+}
+function settings(){
+ alert('إعدادات العارف AI قيد التجهيز ⚙');
+}
+</script>
+</body>
+</html>
